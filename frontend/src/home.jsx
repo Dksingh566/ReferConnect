@@ -13,7 +13,7 @@ function NetworkArt(){
       <path d="M73 96 231 180 387 75 M231 180 364 276 M231 180 93 261"/>
       <g fill="#b7a2ff" stroke="none"><circle cx="73" cy="96" r="4"/><circle cx="387" cy="75" r="4"/><circle cx="364" cy="276" r="4"/><circle cx="93" cy="261" r="4"/></g>
     </svg>
-    <div className="art-card person-card"><div className="avatar avatar-purple"><Users size={20}/></div><div><b>Company employee</b><small>Referral partner</small></div><span className="verified"><Check size={12}/></span></div>
+    <div className="art-card person-card"><div className="avatar avatar-purple"><Users size={20}/></div><div><b>Referral listing</b><small>Company opportunity</small></div><span className="verified"><Check size={12}/></span></div>
     <div className="art-card referral-card"><span className="art-check"><CheckCircle2 size={23}/></span><div><b>Referral accepted</b><small>Frontend Engineer I</small></div></div>
     <div className="art-card mini-card"><div className="avatar avatar-blue">AM</div><div><b>New connection</b><small>Fresher profile</small></div></div>
     <div className="art-spark spark-one">✦</div><div className="art-spark spark-two">✧</div>
@@ -25,8 +25,8 @@ export function Home(){
   const companies=[...new Set(data.Job.filter(j=>j.active!==false).map(j=>j.company))].slice(0,5);
   const steps=[
     [Search,'Discover opportunities','Explore entry-level roles and internships from companies you love.'],
-    [Users,'Submit a request','Send your request to the admin for matching with an employee offer.'],
-    [Handshake,'Track your referral','Follow admin-coordinated updates in your workspace.']
+    [Users,'Submit a request','Complete your details and attach your resume.'],
+    [Handshake,'Track your referral','Check your request status in My requests.']
   ];
   return <>
     <section className="home-hero">
@@ -35,7 +35,7 @@ export function Home(){
         <div className="hero-copy">
           <div className="hero-badge"><Sparkles size={15}/> THE EARLY CAREER NETWORK</div>
           <h1>Find Your Next <span>Referral.</span></h1>
-          <p>Discover opportunities and submit referral requests for admin-coordinated matching with employees.</p>
+          <p>Explore company listings and submit your referral request in a few simple steps.</p>
           <div className="hero-actions"><Link className="primary" to="/jobs">Browse referrals <ArrowRight size={18}/></Link><a className="secondary-dark" href="#how-it-works"><Handshake size={18}/> How it works</a></div>
         </div>
         <NetworkArt/>
@@ -54,14 +54,7 @@ export function Home(){
       <div className="steps">{steps.map(([Icon,title,description],i)=><article className="step-card" key={title}><div className="step-icon"><Icon size={24}/></div><span className="step-number">0{i+1}</span><h3>{title}</h3><p>{description}</p></article>)}</div>
     </div></section>
     <section className="container impact-section"><div className="section-heading"><div><div className="eyebrow">NETWORK OVERVIEW</div><h2>ReferConnect at a glance</h2></div></div>
-      <div className="impact-grid">{[[Users,data.User.filter(u=>u.role==='seeker').length,'Job seekers'],[ShieldCheck,data.User.filter(u=>u.role==='employee'&&u.verified).length,'Verified employees'],[BriefcaseBusiness,data.Job.filter(j=>j.active!==false).length,'Open roles'],[Handshake,data.Referral.length,'Referral requests']].map(([Icon,n,label])=><div className="impact" key={label}><Icon size={21}/><strong>{n}</strong><span>{label}</span></div>)}</div>
+      <div className="impact-grid">{[[Users,data.User.filter(u=>u.role==='seeker').length,'Job seekers'],[BriefcaseBusiness,data.Job.filter(j=>j.active!==false).length,'Open roles'],[Handshake,data.Referral.length,'Referral requests']].map(([Icon,n,label])=><div className="impact" key={label}><Icon size={21}/><strong>{n}</strong><span>{label}</span></div>)}</div>
     </section>
-    <section className="container story-section"><div className="center-heading"><div className="eyebrow">EXAMPLE JOURNEYS</div><h2>What a connection can do</h2></div>
-      <div className="steps two"><article className="step-card"><MessageSquare size={22}/><h3>From student to applicant</h3><p>A graduate discovers a frontend opening, shares their profile, and follows the referral status in one place.</p></article>
-      <article className="step-card"><Network size={22}/><h3>From colleague to mentor</h3><p>An employee offers a referral for a role. An admin matches the offer with a seeker request and tracks progress.</p></article></div>
-    </section>
-    <section className="container story-section"><div className="center-heading"><div className="eyebrow">ILLUSTRATIVE TESTIMONIALS</div><h2>Voices from the network</h2></div><div className="steps two"><article className="step-card quote-card"><p>“I could see exactly where my referral request stood and what to do next.”</p><b>Example job seeker</b><small>Sample testimonial</small></article><article className="step-card quote-card"><p>“Having candidate details and requests together made reviewing them easier.”</p><b>Example referrer</b><small>Sample testimonial</small></article></div></section>
   </>;
 }
-
-

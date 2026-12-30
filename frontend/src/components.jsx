@@ -14,12 +14,11 @@ export function Header(){
     <nav className={'main-nav '+(menu?'open':'')} aria-label="Main navigation">
       <NavLink to="/jobs" onClick={()=>setMenu(false)}>Browse referrals</NavLink>
       <a href="/#how-it-works" onClick={()=>setMenu(false)}>How it works</a>
-      <NavLink to="/referrers" onClick={()=>setMenu(false)}>For referrers</NavLink>
       <button className="mobile-theme" onClick={()=>setDark(!dark)}>{dark?"Use light theme":"Use dark theme"}</button>
     </nav>
     <div className="header-actions">
       <button className="icon-button theme-toggle" onClick={()=>setDark(!dark)} aria-label={dark?'Use light theme':'Use dark theme'}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button>
-      {user?<><Link className="nav-workspace" to="/dashboard"><LayoutDashboard size={16}/> Workspace</Link><button className="icon-button" title="Leave workspace" aria-label="Leave workspace" onClick={()=>{selectActor('');navigate('/');}}><LogOut size={18}/></button></>:
+      {user?<><Link className="nav-workspace" to="/dashboard"><LayoutDashboard size={16}/> {user.role==='admin'?'Dashboard':'My requests'}</Link><button className="icon-button" title="Log out" aria-label="Log out" onClick={()=>{selectActor('');navigate('/');}}><LogOut size={18}/></button></>:
       <><Link className="login-link" to="/login">Log in</Link><Link className="primary small" to="/register">Get started <ArrowUpRight size={16}/></Link></>}
       <button className="icon-button mobile-menu" aria-label="Toggle navigation" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
     </div>
@@ -35,19 +34,14 @@ export function CompanyMark({name,large=false}){
   </span>;
 }
 export function JobCard({job}){
-  const {data,user,mutate}=useWorkspace();const navigate=useNavigate();
-  const saved=data.SavedJob.some(s=>s.user===user?._id&&s.job===job._id);
-  async function save(){
-    if(!user){navigate('/login',{state:{returnTo:'/jobs/'+job._id}});return;}
-    try{await mutate('post','/saved-jobs',{user:user._id,job:job._id},saved?'Removed from saved jobs':'Job saved');}catch{}
-  }
+  const {data,user}=useWorkspace();
   return <article className="job-card">
-    <div className="job-card-top"><CompanyMark name={job.company}/><button className={'bookmark '+(saved?'is-saved':'')} onClick={save} aria-label={saved?'Remove saved job':'Save job'}><Bookmark size={19} fill={saved?'currentColor':'none'}/></button></div>
+    <div className="job-card-top"><CompanyMark name={job.company}/></div>
     <div className="company-name">{job.company}</div><Link className="job-title" to={'/jobs/'+job._id}>{job.title}</Link>
     <div className="job-location"><MapPin size={15}/> {job.location}</div>
     <div className="job-meta-line">{job.level} · {job.createdAt ? new Date(job.createdAt).toLocaleDateString(undefined,{month:'short',day:'numeric'}) : 'Recently posted'}</div>
     <div className="tags">{(job.skills||[]).slice(0,3).map(s=><span key={s}>{s}</span>)}</div>
-    <div className="job-card-footer"><span><BriefcaseBusiness size={15}/> {job.type}</span><Link to={user?.role==='seeker'&&!data.Referral.some(r=>r.job===job._id&&r.seeker===user._id)?'/request/'+job._id:'/jobs/'+job._id}>{user?.role==='employee'?'Offer referral':user?.role==='admin'?'View listing':user?.role==='seeker'&&data.Referral.some(r=>r.job===job._id&&r.seeker===user._id)?'View listing':'Request referral'} <ArrowUpRight size={15}/></Link></div>
+    <div className="job-card-footer"><span><BriefcaseBusiness size={15}/> {job.type}</span><Link to={user?.role==='seeker'&&!data.Referral.some(r=>r.job===job._id&&r.seeker===user._id)?'/request/'+job._id:'/jobs/'+job._id}>{user?.role==='seeker'&&data.Referral.some(r=>r.job===job._id&&r.seeker===user._id)?'View listing':'Request referral'} <ArrowUpRight size={15}/></Link></div>
   </article>;
 }
 export function Empty({title='Nothing here yet',children}){

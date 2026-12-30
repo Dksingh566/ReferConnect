@@ -27,7 +27,7 @@ export function createApp(store, broadcast=()=>{}) {
   });
   app.post('/api/users',async(req,res)=>{
     const {name,email,role}=req.body;
-    if(!clean(name)||!clean(email)||!['seeker','employee'].includes(role)) return fail(res,'Name, email and a valid role are required.');
+    if(!clean(name)||!clean(email)||!['seeker'].includes(role)) return fail(res,'Name, email and a valid role are required.');
     if((await store.all('User')).some(u=>u.email.toLowerCase()===clean(email).toLowerCase())) return fail(res,'This email already has a workspace.');
     const user=await store.create('User',{name:clean(name),email:clean(email),role,active:true,verified:false});
     await store.create('Profile',{user:user._id,skills:[]});
@@ -96,28 +96,6 @@ export function createApp(store, broadcast=()=>{}) {
     await notifyAdmins('New referral request for '+job.title+'.');
     await notify(seeker,'Referral request submitted for '+job.title+'.');
     changed();res.status(201).json(referral);
-  });
-  app.post('/api/offers',async(req,res)=>{
-    const {job:jobId,employee,message}=req.body;
-    const job=await find('Job',jobId), user=await find('User',employee);
-    if(!job||job.active===false||!user||user.role!=='employee') return fail(res,'Choose an active job and an employee workspace.');
-    const profile=(await store.all('Profile')).find(p=>same(p.user,employee));
-    if(!clean(profile?.company)||clean(profile.company).toLowerCase()!==clean(job.company).toLowerCase()) return fail(res,'Your profile company must match the job company.');
-    if((await store.all('Offer')).some(o=>same(o.job,jobId)&&same(o.employee,employee))) return fail(res,'You have already offered a referral for this job.');
-    const offer=await store.create('Offer',{job:jobId,employee,message:clean(message)});
-    await notifyAdmins('An employee offered a referral for '+job.title+'.');
-    await notify(employee,'Your referral offer for '+job.title+' was sent to the admin.');
-    changed();res.status(201).json(offer);
-  });
-  app.post('/api/referrals/:id/match',async(req,res)=>{
-    const referral=await find('Referral',req.params.id), offer=await find('Offer',req.body.offer);
-    if(!referral||!offer||!same(referral.job,offer.job)) return fail(res,'Choose an offer for the same job.');
-    if(referral.offer) return fail(res,'This request is already matched.');
-    const result=await store.update('Referral',referral._id,{employee:offer.employee,offer:offer._id,status:'Accepted'});
-    const job=await find('Job',referral.job);
-    await notify(referral.seeker,'Your request for '+(job?.title||'a job')+' has been matched by the admin.');
-    await notify(offer.employee,'The admin matched your offer for '+(job?.title||'a job')+'.');
-    changed();res.json(result);
   });
   app.patch('/api/referrals/:id',async(req,res)=>{
     const {status}=req.body;

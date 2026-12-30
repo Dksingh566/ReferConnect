@@ -50,20 +50,6 @@ async function post(path,body={}){
     result=add('Referral',{...body,posting:{title,company,location,type,level,skills,description},status:'Pending'});
     for(const admin of db.User.filter(u=>u.role==='admin'))notify(admin._id,'New referral request for '+job.title+'.');
     notify(body.seeker,'Referral request submitted for '+job.title+'.');
-  }else if(path==='/offers'){
-    const job=lookup('Job',body.job),profile=db.Profile.find(p=>p.user===body.employee);
-    if(!job||!profile?.company||profile.company.trim().toLowerCase()!==job.company.trim().toLowerCase())fail('Your profile company must match the job company.');
-    if(db.Offer.some(o=>o.job===body.job&&o.employee===body.employee))fail('You have already offered a referral for this job.');
-    result=add('Offer',body);
-    for(const admin of db.User.filter(u=>u.role==='admin'))notify(admin._id,'An employee offered a referral for '+job.title+'.');
-    notify(body.employee,'Your referral offer was sent to the admin.');
-  }else if(/^\/referrals\/[^/]+\/match$/.test(path)){
-    const referral=lookup('Referral',path.split('/')[2]),offer=lookup('Offer',body.offer);
-    if(!referral||!offer||referral.job!==offer.job||referral.offer)fail('Choose an available offer for the same job.');
-    Object.assign(referral,{employee:offer.employee,offer:offer._id,status:'Accepted'});
-    result=referral;
-    notify(referral.seeker,'Your referral request has been matched by the admin.');
-    notify(offer.employee,'The admin matched your referral offer.');
   }else if(path==='/saved-jobs'){
     const index=db.SavedJob.findIndex(s=>s.user===body.user&&s.job===body.job);
     if(index>=0){db.SavedJob.splice(index,1);result={saved:false};}
