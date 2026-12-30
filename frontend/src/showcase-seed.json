@@ -37,6 +37,46 @@
       "_id": "4cf1fa6f-3dd3-40f9-9964-b4c3dfbad38d",
       "createdAt": "2026-12-30T17:05:30.554Z",
       "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "name": "Amazon Demo Employee",
+      "email": "amazon-demo@example.test",
+      "role": "employee",
+      "verified": true,
+      "active": true,
+      "_id": "8fd20152-e9d9-4c6e-b055-0d280ba1264c",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "name": "Adobe Demo Employee",
+      "email": "adobe-demo@example.test",
+      "role": "employee",
+      "verified": true,
+      "active": true,
+      "_id": "ac5187c5-2e49-4861-b957-0b61297c42bd",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "name": "Salesforce Demo Employee",
+      "email": "salesforce-demo@example.test",
+      "role": "employee",
+      "verified": true,
+      "active": true,
+      "_id": "aeac1c46-294a-4e67-b4ed-cf2abde58514",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "name": "IBM Demo Employee",
+      "email": "ibm-demo@example.test",
+      "role": "employee",
+      "verified": true,
+      "active": true,
+      "_id": "29e2b8e7-9f88-466a-b9b9-5f7bccc6b9ef",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
     }
   ],
   "Profile": [
@@ -84,6 +124,46 @@
       "_id": "f59c7ce8-287b-430a-a9d8-dcafecc23ca4",
       "createdAt": "2026-12-30T17:05:30.554Z",
       "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "user": "8fd20152-e9d9-4c6e-b055-0d280ba1264c",
+      "company": "Amazon",
+      "location": "Bengaluru",
+      "designation": "Employee",
+      "skills": [],
+      "_id": "058bd72d-767a-4ce6-96bb-6818d184988b",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "user": "ac5187c5-2e49-4861-b957-0b61297c42bd",
+      "company": "Adobe",
+      "location": "Noida",
+      "designation": "Employee",
+      "skills": [],
+      "_id": "720ef534-28a3-42ee-8b3e-4eb7e9b61e2d",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "user": "aeac1c46-294a-4e67-b4ed-cf2abde58514",
+      "company": "Salesforce",
+      "location": "Hyderabad",
+      "designation": "Employee",
+      "skills": [],
+      "_id": "e16e454c-47e8-49f6-b648-73218fc69ee0",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "user": "29e2b8e7-9f88-466a-b9b9-5f7bccc6b9ef",
+      "company": "IBM",
+      "location": "Pune",
+      "designation": "Employee",
+      "skills": [],
+      "_id": "5af86bc2-3361-4a4e-8ddc-4a130d3e284e",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
     }
   ],
   "Job": [
@@ -158,6 +238,186 @@
       "_id": "cc832d06-7608-4a69-9d9f-f7fb85a1a543",
       "createdAt": "2026-12-30T17:05:30.554Z",
       "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "title": "Software Development Engineer I",
+      "company": "Amazon",
+      "location": "Bengaluru",
+      "skills": [
+        "Java",
+        "Python",
+        "SQL"
+      ],
+      "description": "Build and maintain services with a team of engineers.",
+      "owner": "8fd20152-e9d9-4c6e-b055-0d280ba1264c",
+      "level": "Entry level",
+      "type": "Full-time",
+      "active": true,
+      "_id": "ed4835d8-4780-4d6a-842a-aad412f572d5",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "title": "Cloud Support Associate",
+      "company": "Amazon",
+      "location": "Hyderabad",
+      "skills": [
+        "Linux",
+        "Networking",
+        "Python"
+      ],
+      "description": "Help customers troubleshoot cloud applications with an experienced team.",
+      "owner": "8fd20152-e9d9-4c6e-b055-0d280ba1264c",
+      "level": "Entry level",
+      "type": "Full-time",
+      "active": true,
+      "_id": "594e718e-0c2f-4d5b-a457-59ff2ae38c84",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "title": "Frontend Developer",
+      "company": "Adobe",
+      "location": "Noida",
+      "skills": [
+        "React",
+        "JavaScript",
+        "CSS"
+      ],
+      "description": "Build responsive interfaces for creative software products.",
+      "owner": "ac5187c5-2e49-4861-b957-0b61297c42bd",
+      "level": "Entry level",
+      "type": "Full-time",
+      "active": true,
+      "_id": "bb432ab6-5773-4c42-8055-d43eb8d5b00b",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "title": "Product Design Intern",
+      "company": "Adobe",
+      "location": "Bengaluru",
+      "skills": [
+        "Figma",
+        "Prototyping",
+        "UX research"
+      ],
+      "description": "Assist designers with research, prototypes and design reviews.",
+      "owner": "ac5187c5-2e49-4861-b957-0b61297c42bd",
+      "level": "Fresher",
+      "type": "Internship",
+      "active": true,
+      "_id": "2d6ba1d2-0de9-46e9-beb8-eafcc2ce2a0e",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "title": "Associate Developer",
+      "company": "Salesforce",
+      "location": "Hyderabad",
+      "skills": [
+        "Java",
+        "JavaScript",
+        "SQL"
+      ],
+      "description": "Develop and test features for customer relationship tools.",
+      "owner": "aeac1c46-294a-4e67-b4ed-cf2abde58514",
+      "level": "Entry level",
+      "type": "Full-time",
+      "active": true,
+      "_id": "13c385bb-5dfc-41ad-9565-f1f67a4e2654",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "title": "Data Analyst Intern",
+      "company": "Salesforce",
+      "location": "Remote",
+      "skills": [
+        "SQL",
+        "Excel",
+        "Python"
+      ],
+      "description": "Prepare datasets and build reports with a mentor.",
+      "owner": "aeac1c46-294a-4e67-b4ed-cf2abde58514",
+      "level": "Fresher",
+      "type": "Internship",
+      "active": true,
+      "_id": "499135e0-6de9-4851-b08d-a341b81ef959",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "title": "Graduate Application Developer",
+      "company": "IBM",
+      "location": "Pune",
+      "skills": [
+        "Java",
+        "Spring",
+        "SQL"
+      ],
+      "description": "Work on enterprise applications with a cross-functional team.",
+      "owner": "29e2b8e7-9f88-466a-b9b9-5f7bccc6b9ef",
+      "level": "Entry level",
+      "type": "Full-time",
+      "active": true,
+      "_id": "a26ac07c-3de3-48b0-abe2-0dcfce30d87b",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "title": "Junior Data Engineer",
+      "company": "IBM",
+      "location": "Bengaluru",
+      "skills": [
+        "Python",
+        "SQL",
+        "ETL"
+      ],
+      "description": "Help build and maintain data pipelines and reporting workflows.",
+      "owner": "29e2b8e7-9f88-466a-b9b9-5f7bccc6b9ef",
+      "level": "Entry level",
+      "type": "Full-time",
+      "active": true,
+      "_id": "331d38df-2bad-4b36-bfe3-b9f1aee53e99",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "title": "UX Research Intern",
+      "company": "Google",
+      "location": "Remote",
+      "skills": [
+        "UX research",
+        "Documentation",
+        "Figma"
+      ],
+      "description": "Support research planning and summarize findings for product teams.",
+      "owner": "55ee1807-e0e2-43d1-b5b3-4b957af8bef7",
+      "level": "Fresher",
+      "type": "Internship",
+      "active": true,
+      "_id": "54f69acd-3e12-49aa-98e1-fe1246f2c896",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
+    },
+    {
+      "title": "Software Engineer Intern",
+      "company": "Microsoft",
+      "location": "Noida",
+      "skills": [
+        "C++",
+        "Java",
+        "Git"
+      ],
+      "description": "Contribute to an engineering project with support from a mentor.",
+      "owner": "033bb75e-17f6-456c-9901-0feeb574d1d6",
+      "level": "Fresher",
+      "type": "Internship",
+      "active": true,
+      "_id": "c8626456-2cd6-4137-8df4-b270c47083c3",
+      "createdAt": "2026-12-30T18:07:15.992Z",
+      "updatedAt": "2026-12-30T18:07:15.992Z"
     }
   ],
   "Referral": [],

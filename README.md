@@ -17,7 +17,7 @@ npm run dev
 
 Open http://127.0.0.1:5173/ . The API runs at http://127.0.0.1:5000/ . Without a database connection, sample data is held in memory and resets when the API restarts.
 
-Use **Log in** to choose a sample workspace. The sample job seeker can request a referral; the employee listed on the job can review it. The sample administrator can manage listings and reports.
+Use **Log in** to choose a sample workspace. As a seeker, open **Browse referrals**, choose a listing, complete your details and attach a sample PDF resume. The request appears in the administrator workspace with the listing, candidate details and resume. The administrator can review its status and coordinate matching. The example company listings are fictional demonstrations and do not represent confirmed openings or referral partnerships.
 
 ## MongoDB persistence
 

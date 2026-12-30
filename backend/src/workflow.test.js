@@ -26,10 +26,17 @@ test('local referral workflow',async(t)=>{
   assert.equal(search.status,200);
   assert.equal(search.data.items.length,1);
   assert.ok(search.data.total>=1);
-  const referral=await request('/referrals','POST',{job:job._id,seeker:seeker._id,message:'I am interested.'});
+  const candidate={fullName:'Example Seeker',email:'seeker@example.test',location:'Bengaluru',education:'B.Tech',skills:['React'],experience:'Fresher',resumeName:'example.pdf',resumeData:'data:application/pdf;base64,JVBERi0xLjQ='};
+  const incomplete=await request('/referrals','POST',{job:job._id,seeker:seeker._id});
+  assert.equal(incomplete.status,400);
+  const referral=await request('/referrals','POST',{job:job._id,seeker:seeker._id,candidate,message:'I am interested.'});
   assert.equal(referral.status,201);
   assert.equal(referral.data.status,'Pending');
   assert.ok(!referral.data.employee);
+  assert.deepEqual(referral.data.candidate,candidate);
+  assert.equal(referral.data.posting.title,job.title);
+  assert.equal(referral.data.posting.description,job.description);
+  assert.ok(workspace.Job.length>=10);
   const offer=await request('/offers','POST',{job:job._id,employee:employee._id,message:'Available to refer.'});
   assert.equal(offer.status,201);
   const duplicateOffer=await request('/offers','POST',{job:job._id,employee:employee._id});

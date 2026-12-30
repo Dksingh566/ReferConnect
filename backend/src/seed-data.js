@@ -1,5 +1,6 @@
+import {addCatalog} from './demo-catalog.js';
 export async function seed(store) {
-  if((await store.all('User')).length) return;
+  if((await store.all('User')).length) {await addCatalog(store);return;}
   const seeker=await store.create('User',{name:'Aarav Mehta',email:'aarav@example.test',role:'seeker',active:true});
   const employee=await store.create('User',{name:'Maya Shah',email:'maya@example.test',role:'employee',verified:true,active:true});
   const employee2=await store.create('User',{name:'Daniel Park',email:'daniel@example.test',role:'employee',verified:true,active:true});
@@ -14,5 +15,6 @@ export async function seed(store) {
     {title:'Graduate Engineer',company:'Google',location:'Bengaluru',skills:['Java','SQL','Python'],level:'Fresher',type:'Full-time',owner:employee2._id,description:'Develop foundational engineering skills while contributing to a cross-functional team.'}
   ];
   for(const job of jobs) await store.create('Job',{...job,active:true});
+  await addCatalog(store);
   await store.create('Notification',{user:seeker._id,text:'Welcome to ReferConnect. Explore jobs to request a referral.',read:false});
 }

@@ -12,7 +12,7 @@ export function Header(){
   return <header className="site-header"><div className="header-inner">
     <Brand/>
     <nav className={'main-nav '+(menu?'open':'')} aria-label="Main navigation">
-      <NavLink to="/jobs" onClick={()=>setMenu(false)}>Find jobs</NavLink>
+      <NavLink to="/jobs" onClick={()=>setMenu(false)}>Browse referrals</NavLink>
       <a href="/#how-it-works" onClick={()=>setMenu(false)}>How it works</a>
       <NavLink to="/referrers" onClick={()=>setMenu(false)}>For referrers</NavLink>
       <button className="mobile-theme" onClick={()=>setDark(!dark)}>{dark?"Use light theme":"Use dark theme"}</button>
@@ -47,7 +47,7 @@ export function JobCard({job}){
     <div className="job-location"><MapPin size={15}/> {job.location}</div>
     <div className="job-meta-line">{job.level} · {job.createdAt ? new Date(job.createdAt).toLocaleDateString(undefined,{month:'short',day:'numeric'}) : 'Recently posted'}</div>
     <div className="tags">{(job.skills||[]).slice(0,3).map(s=><span key={s}>{s}</span>)}</div>
-    <div className="job-card-footer"><span><BriefcaseBusiness size={15}/> {job.type}</span><Link to={'/jobs/'+job._id}>{user?.role==='employee'?'Offer referral':user?.role==='admin'?'View job':'Apply for referral'} <ArrowUpRight size={15}/></Link></div>
+    <div className="job-card-footer"><span><BriefcaseBusiness size={15}/> {job.type}</span><Link to={user?.role==='seeker'&&!data.Referral.some(r=>r.job===job._id&&r.seeker===user._id)?'/request/'+job._id:'/jobs/'+job._id}>{user?.role==='employee'?'Offer referral':user?.role==='admin'?'View listing':user?.role==='seeker'&&data.Referral.some(r=>r.job===job._id&&r.seeker===user._id)?'View listing':'Request referral'} <ArrowUpRight size={15}/></Link></div>
   </article>;
 }
 export function Empty({title='Nothing here yet',children}){
@@ -64,7 +64,7 @@ export function SearchBar({initial={}}){
     <label><Search size={20}/><span><b>Job title or skill</b><input value={q} onChange={e=>setQ(e.target.value)} placeholder="e.g. React Developer"/></span></label>
     <label><BriefcaseBusiness size={20}/><span><b>Company</b><input value={company} onChange={e=>setCompany(e.target.value)} placeholder="e.g. Microsoft"/></span></label>
     <label><MapPin size={20}/><span><b>Location</b><input value={location} onChange={e=>setLocation(e.target.value)} placeholder="e.g. Bengaluru"/></span></label>
-    <button className="primary search-submit" type="submit"><Search size={18}/> Search jobs</button>
+    <button className="primary search-submit" type="submit"><Search size={18}/> Search referrals</button>
   </form>;
 }
 

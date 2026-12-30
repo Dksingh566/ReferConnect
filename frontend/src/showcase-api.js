@@ -44,7 +44,10 @@ async function post(path,body={}){
     const job=lookup('Job',body.job);
     if(!job)fail('Job not found.');
     if(db.Referral.some(r=>r.job===body.job&&r.seeker===body.seeker))fail('A request already exists for this job.');
-    result=add('Referral',{...body,status:'Pending'});
+    const c=body.candidate;
+    if(!c||!['fullName','email','location','education','resumeName','resumeData'].every(k=>typeof c[k]==='string'&&c[k].trim())||!Array.isArray(c.skills)||!c.skills.length)fail('Complete the seeker details and attach a resume.');
+    const {title,company,location,type,level,skills,description}=job;
+    result=add('Referral',{...body,posting:{title,company,location,type,level,skills,description},status:'Pending'});
     for(const admin of db.User.filter(u=>u.role==='admin'))notify(admin._id,'New referral request for '+job.title+'.');
     notify(body.seeker,'Referral request submitted for '+job.title+'.');
   }else if(path==='/offers'){

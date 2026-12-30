@@ -84,11 +84,15 @@ export function createApp(store, broadcast=()=>{}) {
     changed();res.json(job);
   });
   app.post('/api/referrals',async(req,res)=>{
-    const {job:jobId,seeker,message}=req.body;
+    const {job:jobId,seeker,message,candidate}=req.body;
     const job=await find('Job',jobId), user=await find('User',seeker);
     if(!job||job.active===false||!user||user.role!=='seeker') return fail(res,'Choose an active job and a seeker workspace.');
     if((await store.all('Referral')).some(r=>same(r.job,jobId)&&same(r.seeker,seeker))) return fail(res,'A request already exists for this job.');
-    const referral=await store.create('Referral',{job:jobId,seeker,message:clean(message),status:'Pending'});
+    if(!candidate||!['fullName','email','location','education','resumeName','resumeData'].every(k=>clean(candidate[k]))||!Array.isArray(candidate.skills)||!candidate.skills.length)
+      return fail(res,'Complete the seeker details and attach a resume.');
+    const {title,company,location,type,level,skills,description}=job;
+    const referral=await store.create('Referral',{job:jobId,seeker,message:clean(message),candidate,
+      posting:{title,company,location,type,level,skills,description},status:'Pending'});
     await notifyAdmins('New referral request for '+job.title+'.');
     await notify(seeker,'Referral request submitted for '+job.title+'.');
     changed();res.status(201).json(referral);

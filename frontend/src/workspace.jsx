@@ -17,7 +17,7 @@ export function Workspace(){
   const role=user.role;
   const links=[
     ['/dashboard',LayoutDashboard,'Overview'],
-    ...(role==='seeker'?[['/applications',ClipboardList,'My applications'],['/saved',Bookmark,'Saved jobs']]:[]),
+    ...(role==='seeker'?[['/jobs',BriefcaseBusiness,'Browse referrals'],['/applications',ClipboardList,'My requests'],['/saved',Bookmark,'Saved referrals']]:[]),
     ...(role==='employee'?[['/requests',ClipboardList,'My referral offers'],['/my-jobs',BriefcaseBusiness,'Posted jobs'],['/post-job',Plus,'Post a job']]:[]),
     ...(role==='admin'?[['/manage',Users,'Manage users'],['/moderation',ShieldCheck,'Moderation']]:[]),
     ['/profile',UserRound,'My profile'],['/notifications',Bell,'Notifications']
@@ -80,9 +80,20 @@ function AdminReferralRecords(){
 function AdminReferralRow({referral:r}){
   const {data,mutate}=useWorkspace(),[offer,setOffer]=useState('');
   const job=data.Job.find(j=>j._id===r.job),seeker=data.User.find(u=>u._id===r.seeker),profile=data.Profile.find(p=>p.user===r.seeker);
+  const posting=r.posting||job,candidate=r.candidate||{fullName:seeker?.name,email:seeker?.email,...profile};
   const offers=data.Offer.filter(o=>o.job===r.job);
   return <article className="referral-item"><div className="panel-heading"><div><b>{job?.title||'Job'}</b><p>{job?.company} · Seeker: {seeker?.name||'Unknown'}</p></div><span className="status">{r.status}</span></div>
-    {r.message&&<p>Seeker note · {r.message}</p>}{profile?.resumeData&&<a className="inline-link" href={profile.resumeData} download={profile.resumeName||'resume.pdf'}>Download resume</a>}
+    <details open><summary>Complete referral posting</summary>
+      <p><b>{posting?.title} · {posting?.company}</b></p>
+      <p>{posting?.location} · {posting?.type} · {posting?.level}</p>
+      <p>{posting?.description}</p><p>Skills · {posting?.skills?.join(', ')}</p>
+    </details>
+    <details open><summary>Seeker information</summary>
+      <p>{candidate.fullName} · {candidate.email}</p><p>{candidate.location} · {candidate.education}</p>
+      <p>Skills · {candidate.skills?.join(', ')}</p>{candidate.experience&&<p>Experience · {candidate.experience}</p>}
+      {candidate.resumeData&&<a className="inline-link" href={candidate.resumeData} download={candidate.resumeName||'resume.pdf'}>Download resume</a>}
+    </details>
+    {r.message&&<p>Seeker note · {r.message}</p>}
     {r.offer?<><p>Matched employee · {data.User.find(u=>u._id===r.employee)?.name||'Unknown'}</p><div className="inline-actions">{['Under Review','Referred','Completed','Rejected'].filter(s=>s!==r.status).map(status=><button className="subtle" key={status} onClick={()=>mutate('patch','/referrals/'+r._id,{status},'Status updated').catch(()=>{})}>{status}</button>)}</div></>:
       <div className="inline-actions"><select aria-label="Choose employee offer" value={offer} onChange={e=>setOffer(e.target.value)}><option value="">Choose an employee offer</option>{offers.map(o=><option key={o._id} value={o._id}>{data.User.find(u=>u._id===o.employee)?.name||'Employee'}</option>)}</select><button className="primary small" disabled={!offer} onClick={()=>mutate('post','/referrals/'+r._id+'/match',{offer},'Referral matched').catch(()=>{})}>Match request</button>{r.status!=='Rejected'&&<button className="subtle" onClick={()=>mutate('patch','/referrals/'+r._id,{status:'Rejected'},'Request rejected').catch(()=>{})}>Reject</button>}</div>}
   </article>;

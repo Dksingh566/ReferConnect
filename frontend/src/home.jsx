@@ -34,9 +34,9 @@ export function Home(){
       <div className="container hero-inner">
         <div className="hero-copy">
           <div className="hero-badge"><Sparkles size={15}/> THE EARLY CAREER NETWORK</div>
-          <h1>Your First Job Starts With the <span>Right Referral.</span></h1>
+          <h1>Find Your Next <span>Referral.</span></h1>
           <p>Discover opportunities and submit referral requests for admin-coordinated matching with employees.</p>
-          <div className="hero-actions"><Link className="primary" to="/jobs">Find a Job <ArrowRight size={18}/></Link><Link className="secondary-dark" to="/referrers"><Handshake size={18}/> Become a Referrer</Link></div>
+          <div className="hero-actions"><Link className="primary" to="/jobs">Browse referrals <ArrowRight size={18}/></Link><a className="secondary-dark" href="#how-it-works"><Handshake size={18}/> How it works</a></div>
         </div>
         <NetworkArt/>
       </div>
@@ -46,7 +46,7 @@ export function Home(){
       {companies.length?companies.map(c=><Link key={c} to={'/jobs?company='+encodeURIComponent(c)}><CompanyMark name={c}/><b>{c}</b></Link>):<span>Companies will appear as jobs are posted.</span>}
     </div></section>
     <section className="container home-jobs">
-      <div className="section-heading"><div><div className="eyebrow">OPPORTUNITIES</div><h2>Latest job openings</h2><p>Fresh roles, ready for your next step.</p></div><Link className="outline-link" to="/jobs">View all jobs <ArrowRight size={16}/></Link></div>
+      <div className="section-heading"><div><div className="eyebrow">SAMPLE LISTINGS</div><h2>Latest referral listings</h2><p>Explore example company referral opportunities.</p></div><Link className="outline-link" to="/jobs">View all referrals <ArrowRight size={16}/></Link></div>
       <div className="job-grid">{jobs.map(job=><JobCard key={job._id} job={job}/>)}</div>
     </section>
     <section className="how-section" id="how-it-works"><div className="container">
