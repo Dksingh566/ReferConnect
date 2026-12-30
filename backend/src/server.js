@@ -1,0 +1,16 @@
+import 'dotenv/config';
+import {createServer} from 'node:http';
+import {Server} from 'socket.io';
+import {connectDatabase,makeStore} from './store.js';
+import {seed} from './seed-data.js';
+import {createApp} from './app.js';
+const persistent=Boolean(process.env.MONGODB_URI);
+if(persistent) await connectDatabase(process.env.MONGODB_URI);
+const store=makeStore(persistent);
+if(!persistent||process.env.DEMO_MODE==='true') await seed(store);
+let io;
+const app=createApp(store,(event,data)=>io?.emit(event,data));
+const server=createServer(app);
+io=new Server(server,{cors:{origin:'*'}});
+const port=Number(process.env.PORT)||5000;
+server.listen(port,'127.0.0.1',()=>console.log('ReferConnect API on http://127.0.0.1:'+port+' ('+(persistent?'MongoDB':'temporary demo data')+')'));

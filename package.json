@@ -1,0 +1,17 @@
+{
+  "name": "referconnect",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["frontend", "backend"],
+  "scripts": {
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "build:showcase": "npm run build:showcase -w frontend",
+    "dev:showcase": "npm run dev:showcase -w frontend",
+    "start": "npm run start -w backend",
+    "seed": "npm run seed -w backend",
+    "test": "npm run test -w backend"
+  },
+  "devDependencies": {"concurrently": "^9.1.2"}
+}
+

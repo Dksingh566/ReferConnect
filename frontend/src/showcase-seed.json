@@ -1,0 +1,177 @@
+{
+  "User": [
+    {
+      "name": "Aarav Mehta",
+      "email": "aarav@example.test",
+      "role": "seeker",
+      "active": true,
+      "_id": "493ba8aa-5aa1-4ca0-973c-8c006387ad9c",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "name": "Maya Shah",
+      "email": "maya@example.test",
+      "role": "employee",
+      "verified": true,
+      "active": true,
+      "_id": "033bb75e-17f6-456c-9901-0feeb574d1d6",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "name": "Daniel Park",
+      "email": "daniel@example.test",
+      "role": "employee",
+      "verified": true,
+      "active": true,
+      "_id": "55ee1807-e0e2-43d1-b5b3-4b957af8bef7",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "name": "Platform Admin",
+      "email": "admin@example.test",
+      "role": "admin",
+      "active": true,
+      "_id": "4cf1fa6f-3dd3-40f9-9964-b4c3dfbad38d",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    }
+  ],
+  "Profile": [
+    {
+      "user": "493ba8aa-5aa1-4ca0-973c-8c006387ad9c",
+      "headline": "Computer science graduate",
+      "location": "Bengaluru",
+      "skills": [
+        "JavaScript",
+        "React",
+        "Node.js"
+      ],
+      "education": "B.Tech Computer Science",
+      "bio": "Interested in building useful web products.",
+      "_id": "b1e36afe-df78-4dd5-bf77-9f6e39e1b411",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "user": "033bb75e-17f6-456c-9901-0feeb574d1d6",
+      "headline": "Software Engineer",
+      "company": "Microsoft",
+      "designation": "Software Engineer",
+      "experience": "4 years",
+      "location": "Bengaluru",
+      "skills": [
+        "React",
+        "TypeScript"
+      ],
+      "_id": "7c00b8f2-a469-4536-8ef9-9829e5e5da53",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "user": "55ee1807-e0e2-43d1-b5b3-4b957af8bef7",
+      "headline": "Product Engineer",
+      "company": "Google",
+      "designation": "Product Engineer",
+      "experience": "5 years",
+      "location": "Remote",
+      "skills": [
+        "Python",
+        "JavaScript"
+      ],
+      "_id": "f59c7ce8-287b-430a-a9d8-dcafecc23ca4",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    }
+  ],
+  "Job": [
+    {
+      "title": "Frontend Engineer I",
+      "company": "Microsoft",
+      "location": "Bengaluru",
+      "skills": [
+        "React",
+        "JavaScript",
+        "CSS"
+      ],
+      "level": "Entry level",
+      "type": "Full-time",
+      "owner": "033bb75e-17f6-456c-9901-0feeb574d1d6",
+      "description": "Build accessible web experiences with a collaborative product team. Work on reusable components, testing, and everyday product improvements.",
+      "active": true,
+      "_id": "b3cc3a44-b13f-4dd1-8bed-1d1117769bc7",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "title": "Associate Software Engineer",
+      "company": "Google",
+      "location": "Remote",
+      "skills": [
+        "Python",
+        "JavaScript",
+        "SQL"
+      ],
+      "level": "Entry level",
+      "type": "Full-time",
+      "owner": "55ee1807-e0e2-43d1-b5b3-4b957af8bef7",
+      "description": "Join an engineering team building tools used by developers. You will work alongside a mentor on features and improvements.",
+      "active": true,
+      "_id": "5088c21c-5759-4a25-b29d-625be247dd4f",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "title": "Web Development Intern",
+      "company": "Microsoft",
+      "location": "Hyderabad",
+      "skills": [
+        "React",
+        "Node.js",
+        "HTML"
+      ],
+      "level": "Fresher",
+      "type": "Internship",
+      "owner": "033bb75e-17f6-456c-9901-0feeb574d1d6",
+      "description": "Contribute to a web application during a mentored internship, from interface design to API integration.",
+      "active": true,
+      "_id": "18926109-a783-4893-bbfd-64314addb073",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    },
+    {
+      "title": "Graduate Engineer",
+      "company": "Google",
+      "location": "Bengaluru",
+      "skills": [
+        "Java",
+        "SQL",
+        "Python"
+      ],
+      "level": "Fresher",
+      "type": "Full-time",
+      "owner": "55ee1807-e0e2-43d1-b5b3-4b957af8bef7",
+      "description": "Develop foundational engineering skills while contributing to a cross-functional team.",
+      "active": true,
+      "_id": "cc832d06-7608-4a69-9d9f-f7fb85a1a543",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    }
+  ],
+  "Referral": [],
+  "Notification": [
+    {
+      "user": "493ba8aa-5aa1-4ca0-973c-8c006387ad9c",
+      "text": "Welcome to ReferConnect. Explore jobs to request a referral.",
+      "read": false,
+      "_id": "5b177be7-da4c-40e9-baaa-b90a4601c073",
+      "createdAt": "2026-12-30T17:05:30.554Z",
+      "updatedAt": "2026-12-30T17:05:30.554Z"
+    }
+  ],
+  "SavedJob": [],
+  "Report": [],
+  "Message": []
+}

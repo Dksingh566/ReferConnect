@@ -1,0 +1,5 @@
+{
+  "name":"referconnect-api","private":true,"version":"1.0.0","type":"module",
+  "scripts":{"dev":"node --watch src/server.js","start":"node src/server.js","seed":"node src/seed.js","test":"node --test src/*.test.js"},
+  "dependencies":{"express":"^5.1.0","mongoose":"^8.15.0","socket.io":"^4.8.1","dotenv":"^16.5.0","cors":"^2.8.5"}
+}
