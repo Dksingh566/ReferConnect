@@ -161,6 +161,7 @@
     }
   ],
   "Referral": [],
+  "Offer": [],
   "Notification": [
     {
       "user": "493ba8aa-5aa1-4ca0-973c-8c006387ad9c",
@@ -172,6 +173,5 @@
     }
   ],
   "SavedJob": [],
-  "Report": [],
-  "Message": []
+  "Report": []
 }

@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
 import {Link,useLocation,useNavigate} from 'react-router-dom';
-import {Activity,ArrowRight,BarChart3,Bell,Bookmark,BriefcaseBusiness,CheckCircle2,ClipboardList,FileText,LayoutDashboard,MessageSquare,Plus,Settings,ShieldCheck,UserRound,Users,Upload} from 'lucide-react';
+import {Activity,ArrowRight,BarChart3,Bell,Bookmark,BriefcaseBusiness,CheckCircle2,ClipboardList,FileText,LayoutDashboard,Plus,Settings,ShieldCheck,UserRound,Users,Upload} from 'lucide-react';
 import {useWorkspace} from './context';
 import {CompanyMark,Empty,JobCard,PageTitle} from './components';
 const statuses=['Pending','Under Review','Accepted','Rejected','Referred','Completed'];
@@ -18,9 +18,9 @@ export function Workspace(){
   const links=[
     ['/dashboard',LayoutDashboard,'Overview'],
     ...(role==='seeker'?[['/applications',ClipboardList,'My applications'],['/saved',Bookmark,'Saved jobs']]:[]),
-    ...(role==='employee'?[['/requests',ClipboardList,'Referral requests'],['/my-jobs',BriefcaseBusiness,'Posted jobs'],['/post-job',Plus,'Post a job']]:[]),
+    ...(role==='employee'?[['/requests',ClipboardList,'My referral offers'],['/my-jobs',BriefcaseBusiness,'Posted jobs'],['/post-job',Plus,'Post a job']]:[]),
     ...(role==='admin'?[['/manage',Users,'Manage users'],['/moderation',ShieldCheck,'Moderation']]:[]),
-    ['/profile',UserRound,'My profile'],['/notifications',Bell,'Notifications'],['/messages',MessageSquare,'Messages']
+    ['/profile',UserRound,'My profile'],['/notifications',Bell,'Notifications']
   ];
   const section=location.pathname.slice(1);
   return <div className="workspace container">
@@ -28,7 +28,7 @@ export function Workspace(){
       <div className="sidebar-label">WORKSPACE</div><div className="side-links">{links.map(([path,Icon,label])=><Link className={location.pathname===path?'selected':''} key={path} to={path}><Icon size={18}/>{label}{path==='/notifications'&&<span className="side-count">{data.Notification.filter(n=>n.user===user._id&&!n.read).length||''}</span>}</Link>)}</div>
     </aside>
     <main className="workspace-main">
-      {section==='dashboard'?<Overview/>:section==='profile'?<Profile/>:section==='applications'||section==='requests'?<Referrals/>:section==='saved'?<Saved/>:section==='notifications'?<Notifications/>:section==='post-job'?<PostJob/>:section==='my-jobs'?<PostedJobs/>:section==='manage'?<Manage/>:section==='moderation'?<Moderation/>:section==='messages'?<Messages/>:<Empty title="Page unavailable"/>}
+      {section==='dashboard'?<Overview/>:section==='profile'?<Profile/>:section==='applications'||section==='requests'?<Referrals/>:section==='saved'?<Saved/>:section==='notifications'?<Notifications/>:section==='post-job'?<PostJob/>:section==='my-jobs'?<PostedJobs/>:section==='manage'?<Manage/>:section==='moderation'?<Moderation/>:<Empty title="Page unavailable"/>}
     </main>
   </div>;
 }
@@ -38,35 +38,54 @@ function Overview(){
   const profile=data.Profile.find(p=>p.user===user._id);
   let metrics;
   if(user.role==='admin')metrics=[[Users,'Registered users',data.User.length],[UserRound,'Job seekers',data.User.filter(u=>u.role==='seeker').length],[ShieldCheck,'Employees',data.User.filter(u=>u.role==='employee').length],[BriefcaseBusiness,'Job postings',data.Job.length],[ClipboardList,'Referral requests',data.Referral.length]];
-  else if(user.role==='employee')metrics=[[ClipboardList,'Requests received',own.length],[Activity,'Pending',own.filter(r=>r.status==='Pending').length],[CheckCircle2,'Accepted',own.filter(r=>['Accepted','Referred','Completed'].includes(r.status)).length],[BriefcaseBusiness,'Posted jobs',data.Job.filter(j=>j.owner===user._id).length]];
+  else if(user.role==='employee')metrics=[[ClipboardList,'Referral offers',data.Offer.filter(o=>o.employee===user._id).length],[Activity,'Awaiting match',data.Offer.filter(o=>o.employee===user._id&&!data.Referral.some(r=>r.offer===o._id)).length],[CheckCircle2,'Matched',own.filter(r=>r.offer).length],[BriefcaseBusiness,'Posted jobs',data.Job.filter(j=>j.owner===user._id).length]];
   else metrics=[[ClipboardList,'Total requests',own.length],[Activity,'Pending',own.filter(r=>r.status==='Pending'||r.status==='Under Review').length],[CheckCircle2,'Accepted',own.filter(r=>['Accepted','Referred','Completed'].includes(r.status)).length],[FileText,'Rejected',own.filter(r=>r.status==='Rejected').length]];
   return <><PageTitle eyebrow="YOUR WORKSPACE" title={'Welcome, '+user.name.split(' ')[0]} description="Here’s what’s happening in your workspace."/>
     <div className="metrics">{metrics.map(([icon,label,value])=><Metric key={label} {...{icon,label,value}}/>)}</div>
     {user.role==='seeker'&&<div className="panel completion"><div><h3>Profile completion</h3><p>Complete your profile to help referrers learn about you.</p></div><strong>{completion(profile)}%</strong><div className="progress"><i style={{width:completion(profile)+'%'}}/></div><Link className="inline-link" to="/profile">Edit profile <ArrowRight size={15}/></Link></div>}
-    {user.role==='admin'?<div className="panel"><h3>Referral activity</h3><div className="chart">{statuses.map(status=>{const n=data.Referral.filter(r=>r.status===status).length;return <div key={status}><span>{status}</span><i style={{width:Math.max(n?5:0,n/Math.max(1,data.Referral.length)*100)+'%'}}/><b>{n}</b></div>;})}</div></div>:
+    {user.role==='admin'?<div className="panel"><h3>Referral activity</h3><div className="chart">{statuses.map(status=>{const n=data.Referral.filter(r=>r.status===status).length;return <div key={status}><span>{status}</span><i style={{width:Math.max(n?5:0,n/Math.max(1,data.Referral.length)*100)+'%'}}/><b>{n}</b></div>;})}</div></div>:user.role==='employee'?<EmployeeOffers/>:
     <div className="panel"><div className="panel-heading"><h3>Recent activity</h3><Link className="inline-link" to={user.role==='employee'?'/requests':'/applications'}>View all <ArrowRight size={15}/></Link></div><ReferralList rows={own.slice(-5).reverse()}/></div>}
-    {user.role==='admin'&&<div className="panel"><h3>Referral records</h3><ReferralList rows={[...data.Referral].reverse()} admin/></div>}
+    {user.role==='admin'&&<AdminReferralRecords/>}
     {user.role==='seeker'&&<><div className="panel-heading space-top"><h2>Recommended jobs</h2><Link className="inline-link" to="/jobs">All jobs <ArrowRight size={15}/></Link></div><div className="job-grid">{data.Job.filter(j=>j.active!==false).slice(0,3).map(j=><JobCard key={j._id} job={j}/>)}</div></>}
   </>;
 }
-function ReferralList({rows,review=false,admin=false}){
-  const {data,mutate}=useWorkspace();
+function ReferralList({rows}){
+  const {data}=useWorkspace();
   if(!rows.length)return <Empty title="No referral requests yet">Requests will appear here when they are submitted.</Empty>;
   return <div className="referral-list">{rows.map(r=>{
-    const job=data.Job.find(j=>j._id===r.job),seeker=data.User.find(u=>u._id===r.seeker),profile=data.Profile.find(p=>p.user===r.seeker);
+    const job=data.Job.find(j=>j._id===r.job),seeker=data.User.find(u=>u._id===r.seeker);
     return <article className="referral-item" key={r._id}><div className="panel-heading"><div><Link className="job-title" to={'/jobs/'+r.job}>{job?.title||'Job'}</Link><p>{job?.company} · {seeker?.name}</p></div><span className={'status status-'+r.status.toLowerCase().replace(' ','-')}>{r.status}</span></div>
-      {admin&&<p><b>Employee</b> · {data.User.find(u=>u._id===r.employee)?.name||'Unknown'}</p>}
-      {review&&<><p>{r.message}</p><p><b>Skills</b> · {profile?.skills?.join(', ')||'Not provided'}</p><p><b>Education</b> · {profile?.education||'Not provided'}</p>
-        {profile?.resumeData&&<a className="inline-link" href={profile.resumeData} download={profile.resumeName||'resume.pdf'}>Download resume</a>}
-        <div className="inline-actions">{statuses.filter(s=>s!==r.status).map(s=><button className="subtle" key={s} onClick={()=>mutate('patch','/referrals/'+r._id,{status:s},'Status updated').catch(()=>{})}>{s}</button>)}</div>
-      </>}
     </article>;
   })}</div>;
 }
 function Referrals(){
-  const {data,user}=useWorkspace(),review=user.role==='employee';
-  const rows=data.Referral.filter(r=>review?r.employee===user._id:r.seeker===user._id).reverse();
-  return <><PageTitle eyebrow="REFERRAL WORKFLOW" title={review?'Referral requests':'My applications'} description={review?'Review candidates and update referral progress.':'Track the status of your referral requests.'}/><div className="panel"><ReferralList rows={rows} review={review}/></div></>;
+  const {data,user}=useWorkspace();
+  if(user.role==='employee')return <><PageTitle eyebrow="REFERRAL WORKFLOW" title="My referral offers" description="Track offers sent to the admin."/><EmployeeOffers/></>;
+  if(user.role==='admin')return <AdminReferralRecords/>;
+  const rows=data.Referral.filter(r=>r.seeker===user._id).reverse();
+  return <><PageTitle eyebrow="REFERRAL WORKFLOW" title="My applications" description="Track the status of your referral requests."/><div className="panel"><ReferralList rows={rows}/></div></>;
+}
+function EmployeeOffers(){
+  const {data,user}=useWorkspace();
+  const offers=data.Offer.filter(o=>o.employee===user._id);
+  return <div className="panel"><div className="panel-heading"><h3>My referral offers</h3><Link className="inline-link" to="/jobs">Find jobs <ArrowRight size={15}/></Link></div>
+    {offers.length?offers.map(o=>{const job=data.Job.find(j=>j._id===o.job),count=data.Referral.filter(r=>r.offer===o._id).length;return <div className="notification" key={o._id}><span><b>{job?.title||'Job'}</b><small>{job?.company} · {count?'Matched by admin':'Awaiting admin match'}</small></span></div>;}):<Empty title="No offers yet">Open a job at your company and select Offer a referral.</Empty>}
+  </div>;
+}
+function AdminReferralRecords(){
+  const {data}=useWorkspace();
+  return <><div className="panel"><h3>Seeker requests</h3>{data.Referral.length?[...data.Referral].reverse().map(r=><AdminReferralRow key={r._id} referral={r}/>):<Empty title="No requests yet">Seeker requests will appear here.</Empty>}</div>
+    <div className="panel"><h3>Employee offers</h3>{data.Offer.length?data.Offer.map(o=><div className="notification" key={o._id}><span><b>{data.User.find(u=>u._id===o.employee)?.name||'Employee'}</b><small>{data.Job.find(j=>j._id===o.job)?.title} · {data.Job.find(j=>j._id===o.job)?.company}</small>{o.message&&<small>{o.message}</small>}</span></div>):<Empty title="No offers yet">Employee offers will appear here.</Empty>}</div></>;
+}
+function AdminReferralRow({referral:r}){
+  const {data,mutate}=useWorkspace(),[offer,setOffer]=useState('');
+  const job=data.Job.find(j=>j._id===r.job),seeker=data.User.find(u=>u._id===r.seeker),profile=data.Profile.find(p=>p.user===r.seeker);
+  const offers=data.Offer.filter(o=>o.job===r.job);
+  return <article className="referral-item"><div className="panel-heading"><div><b>{job?.title||'Job'}</b><p>{job?.company} · Seeker: {seeker?.name||'Unknown'}</p></div><span className="status">{r.status}</span></div>
+    {r.message&&<p>Seeker note · {r.message}</p>}{profile?.resumeData&&<a className="inline-link" href={profile.resumeData} download={profile.resumeName||'resume.pdf'}>Download resume</a>}
+    {r.offer?<><p>Matched employee · {data.User.find(u=>u._id===r.employee)?.name||'Unknown'}</p><div className="inline-actions">{['Under Review','Referred','Completed','Rejected'].filter(s=>s!==r.status).map(status=><button className="subtle" key={status} onClick={()=>mutate('patch','/referrals/'+r._id,{status},'Status updated').catch(()=>{})}>{status}</button>)}</div></>:
+      <div className="inline-actions"><select aria-label="Choose employee offer" value={offer} onChange={e=>setOffer(e.target.value)}><option value="">Choose an employee offer</option>{offers.map(o=><option key={o._id} value={o._id}>{data.User.find(u=>u._id===o.employee)?.name||'Employee'}</option>)}</select><button className="primary small" disabled={!offer} onClick={()=>mutate('post','/referrals/'+r._id+'/match',{offer},'Referral matched').catch(()=>{})}>Match request</button>{r.status!=='Rejected'&&<button className="subtle" onClick={()=>mutate('patch','/referrals/'+r._id,{status:'Rejected'},'Request rejected').catch(()=>{})}>Reject</button>}</div>}
+  </article>;
 }
 function Saved(){
   const {data,user}=useWorkspace(),ids=data.SavedJob.filter(s=>s.user===user._id).map(s=>s.job);
@@ -75,7 +94,7 @@ function Saved(){
 }
 function Notifications(){
   const {data,user,mutate}=useWorkspace(),rows=data.Notification.filter(n=>n.user===user._id).reverse();
-  return <><PageTitle eyebrow="UPDATES" title="Notifications" description="Your latest referral and message updates."/><div className="panel">{rows.length?rows.map(n=><div className="notification" key={n._id}><Bell size={19}/><span>{n.text}<small>{new Date(n.createdAt).toLocaleString()}</small></span>{!n.read&&<button className="subtle" onClick={()=>mutate('patch','/notifications/'+n._id,{},'Marked as read').catch(()=>{})}>Mark read</button>}</div>):<Empty title="All caught up">New notifications will appear here.</Empty>}</div></>;
+  return <><PageTitle eyebrow="UPDATES" title="Notifications" description="Your latest referral updates."/><div className="panel">{rows.length?rows.map(n=><div className="notification" key={n._id}><Bell size={19}/><span>{n.text}<small>{new Date(n.createdAt).toLocaleString()}</small></span>{!n.read&&<button className="subtle" onClick={()=>mutate('patch','/notifications/'+n._id,{},'Marked as read').catch(()=>{})}>Mark read</button>}</div>):<Empty title="All caught up">New notifications will appear here.</Empty>}</div></>;
 }
 function Profile(){
   const {data,user}=useWorkspace(),profile=data.Profile.find(p=>p.user===user._id);
@@ -115,12 +134,5 @@ function Moderation(){
   const {data,mutate}=useWorkspace();
   return <><PageTitle eyebrow="ADMINISTRATION" title="Moderation" description="Review reports and manage job listings."/><div className="panel"><h3>Reports</h3>{data.Report.length?data.Report.map(r=><div className="notification" key={r._id}><span>{r.reason}<small>{r.status}</small></span>{r.status==='Open'&&<button className="subtle" onClick={()=>mutate('patch','/reports/'+r._id,{},'Report reviewed').catch(()=>{})}>Mark reviewed</button>}</div>):<Empty title="No reports">Reported jobs will appear here.</Empty>}</div>
   <div className="panel space-top"><h3>Job listings</h3>{data.Job.map(j=><div className="notification" key={j._id}><CompanyMark name={j.company}/><span>{j.title}<small>{j.active===false?'Hidden':'Active'}</small></span><button className="subtle" onClick={()=>mutate('patch','/jobs/'+j._id,{active:j.active===false},'Listing updated').catch(()=>{})}>{j.active===false?'Restore':'Hide'}</button></div>)}</div></>;
-}
-function Messages(){
-  const {data,user,mutate}=useWorkspace(),[recipient,setRecipient]=useState(''),[text,setText]=useState('');
-  const rows=data.Message.filter(m=>m.sender===user._id||m.recipient===user._id);
-  async function send(e){e.preventDefault();try{await mutate('post','/messages',{sender:user._id,recipient,text},'Message sent');setText('');}catch{}}
-  return <><PageTitle eyebrow="CONVERSATIONS" title="Messages" description="Communicate with your referral network."/><div className="panel">{rows.length?rows.map(m=><div className="notification" key={m._id}><MessageSquare size={18}/><span><b>{data.User.find(u=>u._id===m.sender)?.name}</b><small>{m.text}</small></span></div>):<Empty title="No messages yet"/>}</div>
-  <form className="panel stack-form space-top" onSubmit={send}><label className="field"><span>Recipient</span><select required value={recipient} onChange={e=>setRecipient(e.target.value)}><option value="">Choose a person</option>{data.User.filter(u=>u._id!==user._id).map(u=><option key={u._id} value={u._id}>{u.name}</option>)}</select></label><label className="field"><span>Message</span><textarea required value={text} onChange={e=>setText(e.target.value)}/></label><button className="primary">Send message</button></form></>;
 }
 

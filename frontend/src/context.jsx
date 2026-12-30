@@ -6,7 +6,7 @@ export const isShowcase=import.meta.env.VITE_SHOWCASE==='true';
 export const api=isShowcase?createShowcaseApi():axios.create({baseURL:'/api'});
 const Context=createContext(null);
 export function WorkspaceProvider({children}){
-  const [data,setData]=useState({User:[],Profile:[],Job:[],Referral:[],Notification:[],SavedJob:[],Report:[],Message:[]});
+  const [data,setData]=useState({User:[],Profile:[],Job:[],Referral:[],Offer:[],Notification:[],SavedJob:[],Report:[]});
   const [loading,setLoading]=useState(true),[error,setError]=useState('');
   const [actor,setActor]=useState(()=>isShowcase?'':localStorage.getItem('rc-actor')||'');
   const [dark,setDark]=useState(()=>localStorage.getItem('rc-theme')==='dark');

@@ -44,15 +44,28 @@ async function post(path,body={}){
     const job=lookup('Job',body.job);
     if(!job)fail('Job not found.');
     if(db.Referral.some(r=>r.job===body.job&&r.seeker===body.seeker))fail('A request already exists for this job.');
-    result=add('Referral',{...body,employee:job.owner,status:'Pending'});
-    notify(job.owner,'New referral request for '+job.title+'.');
+    result=add('Referral',{...body,status:'Pending'});
+    for(const admin of db.User.filter(u=>u.role==='admin'))notify(admin._id,'New referral request for '+job.title+'.');
     notify(body.seeker,'Referral request submitted for '+job.title+'.');
+  }else if(path==='/offers'){
+    const job=lookup('Job',body.job),profile=db.Profile.find(p=>p.user===body.employee);
+    if(!job||!profile?.company||profile.company.trim().toLowerCase()!==job.company.trim().toLowerCase())fail('Your profile company must match the job company.');
+    if(db.Offer.some(o=>o.job===body.job&&o.employee===body.employee))fail('You have already offered a referral for this job.');
+    result=add('Offer',body);
+    for(const admin of db.User.filter(u=>u.role==='admin'))notify(admin._id,'An employee offered a referral for '+job.title+'.');
+    notify(body.employee,'Your referral offer was sent to the admin.');
+  }else if(/^\/referrals\/[^/]+\/match$/.test(path)){
+    const referral=lookup('Referral',path.split('/')[2]),offer=lookup('Offer',body.offer);
+    if(!referral||!offer||referral.job!==offer.job||referral.offer)fail('Choose an available offer for the same job.');
+    Object.assign(referral,{employee:offer.employee,offer:offer._id,status:'Accepted'});
+    result=referral;
+    notify(referral.seeker,'Your referral request has been matched by the admin.');
+    notify(offer.employee,'The admin matched your referral offer.');
   }else if(path==='/saved-jobs'){
     const index=db.SavedJob.findIndex(s=>s.user===body.user&&s.job===body.job);
     if(index>=0){db.SavedJob.splice(index,1);result={saved:false};}
     else{add('SavedJob',body);result={saved:true};}
   }else if(path==='/reports')result=add('Report',{...body,status:'Open'});
-  else if(path==='/messages'){result=add('Message',body);notify(body.recipient,'You have a new message.');}
   else if(path==='/contact')result={recorded:false,preview:true};
   else fail('This preview action is unavailable.');
   return {data:clone(result)};

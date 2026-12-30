@@ -29,28 +29,41 @@ export function JobDetails(){
   const job=data.Job.find(j=>j._id===id),employee=data.User.find(u=>u._id===job?.owner);
   if(!job)return <main className="container page"><Empty title="Job not found">This opening may have been removed.</Empty></main>;
   const existing=data.Referral.find(r=>r.job===id&&r.seeker===user?._id);
-  function request(){if(!user){navigate('/login',{state:{returnTo:'/request/'+id}});return;}navigate('/request/'+id);}
+  const profile=data.Profile.find(p=>p.user===user?._id);
+  const offered=data.Offer.some(o=>o.job===id&&o.employee===user?._id);
+  const sameCompany=profile?.company?.trim().toLowerCase()===job.company.trim().toLowerCase();
+  function request(){if(!user){navigate('/login',{state:{returnTo:'/request/'+id,requiredRole:'seeker'}});return;}navigate('/request/'+id);}
   async function sendReport(e){e.preventDefault();if(!user){navigate('/login',{state:{returnTo:'/jobs/'+id}});return;}try{await mutate('post','/reports',{user:user._id,job:id,reason},'Report submitted');setReport(false);setReason('');}catch{}}
   return <main className="container page narrow"><Link className="back-link" to="/jobs"><ArrowLeft size={16}/> All jobs</Link>
     <div className="detail-panel"><div className="detail-head"><CompanyMark name={job.company} large/><div><div className="eyebrow">{job.company}</div><h1>{job.title}</h1></div></div>
       <div className="detail-meta"><span><MapPin size={17}/> {job.location}</span><span><BriefcaseBusiness size={17}/> {job.type}</span><span><Clock size={17}/> {job.level}</span></div>
       <h2>About the role</h2><p>{job.description}</p><h2>Skills</h2><div className="tags">{job.skills?.map(s=><span key={s}>{s}</span>)}</div>
-      <div className="referrer-line"><div className="avatar"><Handshake size={21}/></div><div><b>{user?.role==='admin'?(employee?.name||'Employee referrer'):'Referral available'}</b><small>Company employee · {job.company}</small></div>{employee?.verified&&<CheckCircle2 size={19}/>}</div>
-      {existing?<Link className="primary" to="/applications">Track your request <ArrowRight size={17}/></Link>:<button className="primary" onClick={request}>Apply for referral <ArrowRight size={17}/></button>}
+      <div className="referrer-line"><div className="avatar"><Handshake size={21}/></div><div><b>Admin-coordinated referral</b><small>{user?.role==='admin'?'Job posted by '+(employee?.name||'Employee'):'Requests and offers are matched by an admin'}</small></div></div>
+      {user?.role==='admin'?<Link className="primary" to="/login" state={{returnTo:'/request/'+id,requiredRole:'seeker'}}>Switch to seeker workspace <ArrowRight size={17}/></Link>:
+        user?.role==='employee'?(offered?<Link className="primary" to="/requests">View your offer</Link>:sameCompany?<Link className="primary" to={'/offer/'+id}>Offer a referral <ArrowRight size={17}/></Link>:<p className="muted">Add {job.company} as your profile company to offer a referral for this role.</p>):
+        existing?<Link className="primary" to="/applications">Track your request <ArrowRight size={17}/></Link>:<button className="primary" onClick={request}>Apply for referral <ArrowRight size={17}/></button>}
       <button className="subtle report-button" onClick={()=>setReport(!report)}><Flag size={16}/> Report this job</button>
-      {report&&<form className="stack-form" onSubmit={sendReport}><label className="field"><span>Reason for report</span><textarea required value={reason} onChange={e=>setReason(e.target.value)}/></label><button className="primary">Submit report</button></form>}
+    {report&&<form className="stack-form" onSubmit={sendReport}><label className="field"><span>Reason for report</span><textarea required value={reason} onChange={e=>setReason(e.target.value)}/></label><button className="primary">Submit report</button></form>}
     </div>
   </main>;
 }
 export function RequestPage(){
   const {id}=useParams(),{data,user,mutate}=useWorkspace(),navigate=useNavigate(),[message,setMessage]=useState('');
   const job=data.Job.find(j=>j._id===id);
-  async function submit(e){e.preventDefault();if(!user){navigate('/login',{state:{returnTo:'/request/'+id}});return;}try{await mutate('post','/referrals',{job:id,seeker:user._id,message},'Referral request sent');navigate('/applications');}catch{}}
+  async function submit(e){e.preventDefault();if(!user){navigate('/login',{state:{returnTo:'/request/'+id,requiredRole:'seeker'}});return;}try{await mutate('post','/referrals',{job:id,seeker:user._id,message},'Referral request sent to admin');navigate('/applications');}catch{}}
   if(!job)return <main className="container page"><Empty title="Job not found"/></main>;
   return <main className="container page narrow"><PageTitle eyebrow="REFERRAL REQUEST" title="Introduce yourself" description={'Request a referral for '+job.title+' at '+job.company+'.'}/>
-    {user?.role==='employee'||user?.role==='admin'?<Empty title="Seeker workspace required">Choose a job seeker workspace to request a referral.</Empty>:
-    <form className="detail-panel stack-form" onSubmit={submit}><label className="field"><span>Message to the employee</span><textarea rows="6" required value={message} onChange={e=>setMessage(e.target.value)} placeholder="Introduce yourself and explain why this role interests you."/></label><button className="primary"><Send size={17}/> Send request</button></form>}
+    {!user||user.role!=='seeker'?<><Empty title="Seeker workspace required">Choose a job seeker workspace to request a referral.</Empty><Link className="primary" to="/login" state={{returnTo:'/request/'+id,requiredRole:'seeker'}}>Choose seeker workspace</Link></>:
+    <form className="detail-panel stack-form" onSubmit={submit}><p>Your request goes to the admin for matching. No direct message is sent to an employee.</p><label className="field"><span>Note for the admin</span><textarea rows="6" required value={message} onChange={e=>setMessage(e.target.value)} placeholder="Introduce yourself and explain why this role interests you."/></label><button className="primary"><Send size={17}/> Send request</button></form>}
   </main>;
+}
+export function OfferPage(){
+  const {id}=useParams(),{data,user,mutate}=useWorkspace(),navigate=useNavigate(),[message,setMessage]=useState('');
+  const job=data.Job.find(j=>j._id===id);
+  async function submit(e){e.preventDefault();if(!user)return;try{await mutate('post','/offers',{job:id,employee:user._id,message},'Referral offer sent to admin');navigate('/requests');}catch{}}
+  if(!job)return <main className="container page"><Empty title="Job not found"/></main>;
+  if(user?.role!=='employee')return <main className="container page narrow"><Empty title="Employee workspace required">Choose an employee workspace to offer a referral.</Empty><Link className="primary" to="/login" state={{returnTo:'/offer/'+id,requiredRole:'employee'}}>Choose workspace</Link></main>;
+  return <main className="container page narrow"><PageTitle eyebrow="REFERRAL OFFER" title="Offer a referral" description={'Offer to refer candidates for '+job.title+' at '+job.company+'.'}/><form className="detail-panel stack-form" onSubmit={submit}><p>The admin will match your offer with a seeker request.</p><label className="field"><span>Note for the admin (optional)</span><textarea rows="4" value={message} onChange={e=>setMessage(e.target.value)}/></label><button className="primary"><Send size={17}/> Submit offer</button></form></main>;
 }
 export function Account({register=false}){
   const {data,selectActor,mutate}=useWorkspace(),navigate=useNavigate(),location=useLocation();
@@ -64,7 +77,7 @@ export function Account({register=false}){
       <label className="field"><span>Example email</span><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.test"/></label>
       <label className="field"><span>Workspace type</span><select value={role} onChange={e=>setRole(e.target.value)}><option value="seeker">Job seeker</option><option value="employee">Employee / referrer</option></select></label>
       <button className="primary">Create workspace <ArrowRight size={17}/></button>
-    </form>:<div className="stack-form"><label className="field"><span>Sample workspace</span><select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Select a workspace</option>{data.User.filter(u=>u.active!==false).map(u=><option value={u._id} key={u._id}>{u.name} · {u.role}</option>)}</select></label><button className="primary" disabled={!selected} onClick={()=>enter(selected)}>Open workspace <ArrowRight size={17}/></button></div>}
+    </form>:<div className="stack-form"><label className="field"><span>Sample workspace</span><select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Select a workspace</option>{data.User.filter(u=>u.active!==false&&(!location.state?.requiredRole||u.role===location.state.requiredRole)).map((u,i)=><option value={u._id} key={u._id}>{u.role==='employee'?'Employee workspace · '+(data.Profile.find(p=>p.user===u._id)?.company||'Company')+' · '+(i+1):u.name+' · '+u.role}</option>)}</select></label><button className="primary" disabled={!selected} onClick={()=>enter(selected)}>Open workspace <ArrowRight size={17}/></button></div>}
     <p>{register?'Already have a workspace?':'Need a workspace?'} <Link className="inline-link" to={register?'/login':'/register'}>{register?'Choose one':'Create one'}</Link></p>
   </div></main>;
 }

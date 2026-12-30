@@ -47,7 +47,7 @@ export function JobCard({job}){
     <div className="job-location"><MapPin size={15}/> {job.location}</div>
     <div className="job-meta-line">{job.level} · {job.createdAt ? new Date(job.createdAt).toLocaleDateString(undefined,{month:'short',day:'numeric'}) : 'Recently posted'}</div>
     <div className="tags">{(job.skills||[]).slice(0,3).map(s=><span key={s}>{s}</span>)}</div>
-    <div className="job-card-footer"><span><BriefcaseBusiness size={15}/> {job.type}</span><Link to={'/jobs/'+job._id}>Apply for referral <ArrowUpRight size={15}/></Link></div>
+    <div className="job-card-footer"><span><BriefcaseBusiness size={15}/> {job.type}</span><Link to={'/jobs/'+job._id}>{user?.role==='employee'?'Offer referral':user?.role==='admin'?'View job':'Apply for referral'} <ArrowUpRight size={15}/></Link></div>
   </article>;
 }
 export function Empty({title='Nothing here yet',children}){

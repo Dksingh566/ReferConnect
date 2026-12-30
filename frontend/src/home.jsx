@@ -13,7 +13,7 @@ function NetworkArt(){
       <path d="M73 96 231 180 387 75 M231 180 364 276 M231 180 93 261"/>
       <g fill="#b7a2ff" stroke="none"><circle cx="73" cy="96" r="4"/><circle cx="387" cy="75" r="4"/><circle cx="364" cy="276" r="4"/><circle cx="93" cy="261" r="4"/></g>
     </svg>
-    <div className="art-card person-card"><div className="avatar avatar-purple">MS</div><div><b>Maya Shah</b><small>Software Engineer</small></div><span className="verified"><Check size={12}/></span></div>
+    <div className="art-card person-card"><div className="avatar avatar-purple"><Users size={20}/></div><div><b>Company employee</b><small>Referral partner</small></div><span className="verified"><Check size={12}/></span></div>
     <div className="art-card referral-card"><span className="art-check"><CheckCircle2 size={23}/></span><div><b>Referral accepted</b><small>Frontend Engineer I</small></div></div>
     <div className="art-card mini-card"><div className="avatar avatar-blue">AM</div><div><b>New connection</b><small>Fresher profile</small></div></div>
     <div className="art-spark spark-one">✦</div><div className="art-spark spark-two">✧</div>
@@ -25,8 +25,8 @@ export function Home(){
   const companies=[...new Set(data.Job.filter(j=>j.active!==false).map(j=>j.company))].slice(0,5);
   const steps=[
     [Search,'Discover opportunities','Explore entry-level roles and internships from companies you love.'],
-    [Users,'Connect with employees','Find the employee linked to a role and send a referral request.'],
-    [Handshake,'Track your referral','Follow your request from review to referral in your workspace.']
+    [Users,'Submit a request','Send your request to the admin for matching with an employee offer.'],
+    [Handshake,'Track your referral','Follow admin-coordinated updates in your workspace.']
   ];
   return <>
     <section className="home-hero">
@@ -35,7 +35,7 @@ export function Home(){
         <div className="hero-copy">
           <div className="hero-badge"><Sparkles size={15}/> THE EARLY CAREER NETWORK</div>
           <h1>Your First Job Starts With the <span>Right Referral.</span></h1>
-          <p>Connect with industry professionals, discover opportunities, and get referred to your dream company.</p>
+          <p>Discover opportunities and submit referral requests for admin-coordinated matching with employees.</p>
           <div className="hero-actions"><Link className="primary" to="/jobs">Find a Job <ArrowRight size={18}/></Link><Link className="secondary-dark" to="/referrers"><Handshake size={18}/> Become a Referrer</Link></div>
         </div>
         <NetworkArt/>
@@ -58,7 +58,7 @@ export function Home(){
     </section>
     <section className="container story-section"><div className="center-heading"><div className="eyebrow">EXAMPLE JOURNEYS</div><h2>What a connection can do</h2></div>
       <div className="steps two"><article className="step-card"><MessageSquare size={22}/><h3>From student to applicant</h3><p>A graduate discovers a frontend opening, shares their profile, and follows the referral status in one place.</p></article>
-      <article className="step-card"><Network size={22}/><h3>From colleague to mentor</h3><p>An employee posts a role, reviews a candidate’s experience, and marks a suitable request as referred.</p></article></div>
+      <article className="step-card"><Network size={22}/><h3>From colleague to mentor</h3><p>An employee offers a referral for a role. An admin matches the offer with a seeker request and tracks progress.</p></article></div>
     </section>
     <section className="container story-section"><div className="center-heading"><div className="eyebrow">ILLUSTRATIVE TESTIMONIALS</div><h2>Voices from the network</h2></div><div className="steps two"><article className="step-card quote-card"><p>“I could see exactly where my referral request stood and what to do next.”</p><b>Example job seeker</b><small>Sample testimonial</small></article><article className="step-card quote-card"><p>“Having candidate details and requests together made reviewing them easier.”</p><b>Example referrer</b><small>Sample testimonial</small></article></div></section>
   </>;

@@ -7,11 +7,11 @@ const fields = {
   User:{name:String,email:String,role:String,verified:{type:Boolean,default:false},active:{type:Boolean,default:true}},
   Profile:{user:ref('User'),headline:String,location:String,company:String,designation:String,experience:String,skills:[String],education:String,projects:String,bio:String,resumeData:String,resumeName:String},
   Job:{title:String,company:String,location:String,skills:[String],level:String,type:String,description:String,owner:ref('User'),active:{type:Boolean,default:true}},
-  Referral:{job:ref('Job'),seeker:ref('User'),employee:ref('User'),message:String,status:String},
+  Referral:{job:ref('Job'),seeker:ref('User'),employee:ref('User'),offer:ref('Offer'),message:String,status:String},
+  Offer:{job:ref('Job'),employee:ref('User'),message:String},
   Notification:{user:ref('User'),text:String,read:{type:Boolean,default:false}},
   SavedJob:{user:ref('User'),job:ref('Job')},
   Report:{user:ref('User'),job:ref('Job'),reason:String,status:String},
-  Message:{sender:ref('User'),recipient:ref('User'),text:String},
   Contact:{name:String,message:String}
 };
 const models = Object.fromEntries(Object.entries(fields).map(([name, definition]) => [

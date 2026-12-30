@@ -14,11 +14,14 @@ export function createApp(store, broadcast=()=>{}) {
     await store.create('Notification',{user,text,read:false});
     broadcast('notification',{user});
   };
+  const notifyAdmins=async(text)=>{
+    for(const admin of (await store.all('User')).filter(u=>u.role==='admin'&&u.active!==false)) await notify(admin._id,text);
+  };
   const changed=()=>broadcast('data-changed',{});
   const fail=(res,message,status=400)=>res.status(status).json({message});
   app.get('/api/health',(_req,res)=>res.json({status:'ok'}));
   app.get('/api/workspace',async(_req,res)=>{
-    const names=['User','Profile','Job','Referral','Notification','SavedJob','Report','Message'];
+    const names=['User','Profile','Job','Referral','Offer','Notification','SavedJob','Report'];
     const values=await Promise.all(names.map(name=>store.all(name)));
     res.json(Object.fromEntries(names.map((name,i)=>[name,values[i]])));
   });
@@ -85,10 +88,32 @@ export function createApp(store, broadcast=()=>{}) {
     const job=await find('Job',jobId), user=await find('User',seeker);
     if(!job||job.active===false||!user||user.role!=='seeker') return fail(res,'Choose an active job and a seeker workspace.');
     if((await store.all('Referral')).some(r=>same(r.job,jobId)&&same(r.seeker,seeker))) return fail(res,'A request already exists for this job.');
-    const referral=await store.create('Referral',{job:jobId,seeker,employee:job.owner,message:clean(message),status:'Pending'});
-    await notify(job.owner,'New referral request for '+job.title+'.');
+    const referral=await store.create('Referral',{job:jobId,seeker,message:clean(message),status:'Pending'});
+    await notifyAdmins('New referral request for '+job.title+'.');
     await notify(seeker,'Referral request submitted for '+job.title+'.');
     changed();res.status(201).json(referral);
+  });
+  app.post('/api/offers',async(req,res)=>{
+    const {job:jobId,employee,message}=req.body;
+    const job=await find('Job',jobId), user=await find('User',employee);
+    if(!job||job.active===false||!user||user.role!=='employee') return fail(res,'Choose an active job and an employee workspace.');
+    const profile=(await store.all('Profile')).find(p=>same(p.user,employee));
+    if(!clean(profile?.company)||clean(profile.company).toLowerCase()!==clean(job.company).toLowerCase()) return fail(res,'Your profile company must match the job company.');
+    if((await store.all('Offer')).some(o=>same(o.job,jobId)&&same(o.employee,employee))) return fail(res,'You have already offered a referral for this job.');
+    const offer=await store.create('Offer',{job:jobId,employee,message:clean(message)});
+    await notifyAdmins('An employee offered a referral for '+job.title+'.');
+    await notify(employee,'Your referral offer for '+job.title+' was sent to the admin.');
+    changed();res.status(201).json(offer);
+  });
+  app.post('/api/referrals/:id/match',async(req,res)=>{
+    const referral=await find('Referral',req.params.id), offer=await find('Offer',req.body.offer);
+    if(!referral||!offer||!same(referral.job,offer.job)) return fail(res,'Choose an offer for the same job.');
+    if(referral.offer) return fail(res,'This request is already matched.');
+    const result=await store.update('Referral',referral._id,{employee:offer.employee,offer:offer._id,status:'Accepted'});
+    const job=await find('Job',referral.job);
+    await notify(referral.seeker,'Your request for '+(job?.title||'a job')+' has been matched by the admin.');
+    await notify(offer.employee,'The admin matched your offer for '+(job?.title||'a job')+'.');
+    changed();res.json(result);
   });
   app.patch('/api/referrals/:id',async(req,res)=>{
     const {status}=req.body;
@@ -121,12 +146,6 @@ export function createApp(store, broadcast=()=>{}) {
     const report=await store.update('Report',req.params.id,{status:'Reviewed'});
     if(!report) return fail(res,'Report not found.',404);
     changed();res.json(report);
-  });
-  app.post('/api/messages',async(req,res)=>{
-    const {sender,recipient,text}=req.body;
-    if(!await find('User',sender)||!await find('User',recipient)||!clean(text)) return fail(res,'Choose a recipient and enter a message.');
-    const message=await store.create('Message',{sender,recipient,text:clean(text)});
-    await notify(recipient,'You have a new message.');changed();res.status(201).json(message);
   });
   app.post('/api/contact',async(req,res)=>{
     const name=clean(req.body.name),message=clean(req.body.message);
