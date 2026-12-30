@@ -45,15 +45,17 @@ function Overview(){
     {user.role==='seeker'&&<div className="panel completion"><div><h3>Profile completion</h3><p>Complete your profile to help referrers learn about you.</p></div><strong>{completion(profile)}%</strong><div className="progress"><i style={{width:completion(profile)+'%'}}/></div><Link className="inline-link" to="/profile">Edit profile <ArrowRight size={15}/></Link></div>}
     {user.role==='admin'?<div className="panel"><h3>Referral activity</h3><div className="chart">{statuses.map(status=>{const n=data.Referral.filter(r=>r.status===status).length;return <div key={status}><span>{status}</span><i style={{width:Math.max(n?5:0,n/Math.max(1,data.Referral.length)*100)+'%'}}/><b>{n}</b></div>;})}</div></div>:
     <div className="panel"><div className="panel-heading"><h3>Recent activity</h3><Link className="inline-link" to={user.role==='employee'?'/requests':'/applications'}>View all <ArrowRight size={15}/></Link></div><ReferralList rows={own.slice(-5).reverse()}/></div>}
+    {user.role==='admin'&&<div className="panel"><h3>Referral records</h3><ReferralList rows={[...data.Referral].reverse()} admin/></div>}
     {user.role==='seeker'&&<><div className="panel-heading space-top"><h2>Recommended jobs</h2><Link className="inline-link" to="/jobs">All jobs <ArrowRight size={15}/></Link></div><div className="job-grid">{data.Job.filter(j=>j.active!==false).slice(0,3).map(j=><JobCard key={j._id} job={j}/>)}</div></>}
   </>;
 }
-function ReferralList({rows,review=false}){
+function ReferralList({rows,review=false,admin=false}){
   const {data,mutate}=useWorkspace();
   if(!rows.length)return <Empty title="No referral requests yet">Requests will appear here when they are submitted.</Empty>;
   return <div className="referral-list">{rows.map(r=>{
     const job=data.Job.find(j=>j._id===r.job),seeker=data.User.find(u=>u._id===r.seeker),profile=data.Profile.find(p=>p.user===r.seeker);
     return <article className="referral-item" key={r._id}><div className="panel-heading"><div><Link className="job-title" to={'/jobs/'+r.job}>{job?.title||'Job'}</Link><p>{job?.company} · {seeker?.name}</p></div><span className={'status status-'+r.status.toLowerCase().replace(' ','-')}>{r.status}</span></div>
+      {admin&&<p><b>Employee</b> · {data.User.find(u=>u._id===r.employee)?.name||'Unknown'}</p>}
       {review&&<><p>{r.message}</p><p><b>Skills</b> · {profile?.skills?.join(', ')||'Not provided'}</p><p><b>Education</b> · {profile?.education||'Not provided'}</p>
         {profile?.resumeData&&<a className="inline-link" href={profile.resumeData} download={profile.resumeName||'resume.pdf'}>Download resume</a>}
         <div className="inline-actions">{statuses.filter(s=>s!==r.status).map(s=><button className="subtle" key={s} onClick={()=>mutate('patch','/referrals/'+r._id,{status:s},'Status updated').catch(()=>{})}>{s}</button>)}</div>
@@ -121,3 +123,4 @@ function Messages(){
   return <><PageTitle eyebrow="CONVERSATIONS" title="Messages" description="Communicate with your referral network."/><div className="panel">{rows.length?rows.map(m=><div className="notification" key={m._id}><MessageSquare size={18}/><span><b>{data.User.find(u=>u._id===m.sender)?.name}</b><small>{m.text}</small></span></div>):<Empty title="No messages yet"/>}</div>
   <form className="panel stack-form space-top" onSubmit={send}><label className="field"><span>Recipient</span><select required value={recipient} onChange={e=>setRecipient(e.target.value)}><option value="">Choose a person</option>{data.User.filter(u=>u._id!==user._id).map(u=><option key={u._id} value={u._id}>{u.name}</option>)}</select></label><label className="field"><span>Message</span><textarea required value={text} onChange={e=>setText(e.target.value)}/></label><button className="primary">Send message</button></form></>;
 }
+

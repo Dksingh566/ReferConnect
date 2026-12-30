@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {Link,useNavigate,useParams,useSearchParams,useLocation} from 'react-router-dom';
-import {ArrowLeft,ArrowRight,ArrowUpRight,BriefcaseBusiness,CheckCircle2,Clock,MapPin,Search,Send,Flag,Users} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowUpRight,BriefcaseBusiness,CheckCircle2,Clock,MapPin,Search,Send,Flag,Users,Handshake} from 'lucide-react';
 import {api,useWorkspace,isShowcase} from './context';
 import {CompanyMark,Empty,JobCard,PageTitle,SearchBar} from './components';
 
@@ -35,7 +35,7 @@ export function JobDetails(){
     <div className="detail-panel"><div className="detail-head"><CompanyMark name={job.company} large/><div><div className="eyebrow">{job.company}</div><h1>{job.title}</h1></div></div>
       <div className="detail-meta"><span><MapPin size={17}/> {job.location}</span><span><BriefcaseBusiness size={17}/> {job.type}</span><span><Clock size={17}/> {job.level}</span></div>
       <h2>About the role</h2><p>{job.description}</p><h2>Skills</h2><div className="tags">{job.skills?.map(s=><span key={s}>{s}</span>)}</div>
-      <div className="referrer-line"><div className="avatar">{employee?.name?.slice(0,2).toUpperCase()||'RC'}</div><div><b>{employee?.name||'Employee referrer'}</b><small>Company employee · {job.company}</small></div>{employee?.verified&&<CheckCircle2 size={19}/>}</div>
+      <div className="referrer-line"><div className="avatar"><Handshake size={21}/></div><div><b>{user?.role==='admin'?(employee?.name||'Employee referrer'):'Referral available'}</b><small>Company employee · {job.company}</small></div>{employee?.verified&&<CheckCircle2 size={19}/>}</div>
       {existing?<Link className="primary" to="/applications">Track your request <ArrowRight size={17}/></Link>:<button className="primary" onClick={request}>Apply for referral <ArrowRight size={17}/></button>}
       <button className="subtle report-button" onClick={()=>setReport(!report)}><Flag size={16}/> Report this job</button>
       {report&&<form className="stack-form" onSubmit={sendReport}><label className="field"><span>Reason for report</span><textarea required value={reason} onChange={e=>setReason(e.target.value)}/></label><button className="primary">Submit report</button></form>}
@@ -76,6 +76,7 @@ export function Info({contact=false}){
     </form>:<><h2>Built for early careers</h2><p>ReferConnect brings job seekers and working professionals together. Explore openings, introduce yourself to a referrer, and follow your request as it progresses.</p><Link className="primary" to="/jobs">Explore jobs <ArrowRight size={16}/></Link></>}</div>
   </main>;
 }
+
 
 
 
